@@ -2,9 +2,9 @@
 
 [![CI](https://github.com/Shubh-kr/pharma-mmm-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/Shubh-kr/pharma-mmm-agent/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/Licence-MIT-yellow.svg)](#-licence)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](requirements.txt)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](requirements.txt)
 
-> **An enterprise-grade, agentic Marketing Mix Modelling (MMM) pipeline built specifically for pharmaceutical and vaccine campaign analytics.**
+> **An agentic Marketing Mix Modelling (MMM) pipeline built specifically for pharmaceutical and vaccine campaign analytics.**
 > Built by an AI & Data Science Engineer with 8 years of production ML, most of it in healthcare and pharma.
 
 ![Pharma MMM Agent dashboard demo](assets/demo.gif)
