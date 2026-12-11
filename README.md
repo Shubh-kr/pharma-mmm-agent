@@ -5,7 +5,7 @@
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](requirements.txt)
 
 > **An enterprise-grade, agentic Marketing Mix Modelling (MMM) pipeline built specifically for pharmaceutical and vaccine campaign analytics.**
-> Built by a Senior Data Scientist with 6+ years of real-world pharma analytics experience at a global consultancy.
+> Built by an AI & Data Science Engineer with 8 years of production ML, most of it in healthcare and pharma.
 
 ![Pharma MMM Agent dashboard demo](assets/demo.gif)
 
@@ -175,7 +175,7 @@ python run.py --no-insights
 # National + geo Ridge MMM + geo optimizer
 python run.py --no-insights --geo
 
-# Add per-territory Bayesian MMM (~2 min)
+# Add per-territory Bayesian MMM (~20 min)
 python run.py --no-insights --geo-bayesian
 
 # Add hierarchical Bayesian (~5 min)
@@ -344,7 +344,7 @@ MMM has no ground-truth label — nobody knows the "true" incremental scripts a 
 The Ridge and Bayesian models are fit **independently**, on the same transformed data, with different assumptions (point estimate + regularisation vs. full posterior with informative priors). Where they agree, confidence in the channel's ROI is high. Where they disagree materially, that disagreement is itself surfaced as a signal — it drives the **Incrementality tab**'s ranking of which territory × channel pairs most need a real holdout experiment, rather than being hidden or averaged away.
 
 ### 3. Held-out and out-of-sample structure
-- The synthetic data generator (`scripts/generate_dataset.py`) is **seeded and deterministic** — re-running it reproduces byte-identical CSVs (verified in CI), which makes every reported metric reproducible from a clean checkout.
+- The synthetic data generator (`scripts/generate_dataset.py`) is **seeded and deterministic** — re-running it reproduces byte-identical CSVs that match the ones committed in `data/raw/`, which makes every reported metric reproducible from a clean checkout.
 - Territory-level models (`geo_mmm_tool.py`, per-territory Bayesian) are effectively an out-of-sample check on the national model: territory spend and baseline scripts are scaled so that territory-level totals should aggregate back to the national number, and systematic mismatches (e.g. Mountain's small-sample noise) are what motivated the hierarchical partial-pooling model in the first place.
 - The **efficiency frontier** in the Scenario tab plots the current spend mix against the modelled frontier — the current point sitting *above* the curve is a built-in sanity check that the optimizer is finding a genuinely better allocation, not just a different one.
 
@@ -365,12 +365,12 @@ The LLM never touches spend. The **Analytics Agent** calls fixed, deterministic 
 ### Every output is provenance-labelled
 Channel contributions are explicitly tagged `model` vs. `prior_estimate` in every table and JSON payload — a reviewer can immediately see which numbers came from the fitted regression and which are a config-defined fallback for channels the model couldn't separately identify (`ols_mmm_tool.py`). The same applies to Ridge-vs-Bayesian disagreement, which is surfaced (Incrementality tab) rather than silently reconciled.
 
-### Full run history, not just the latest result
-`tools/db.py` (optional PostgreSQL layer) keeps `mmm.run_log` — one row per pipeline stage execution with timestamp, freq, stage, and status — plus every historical result upserted with a `created_at`. Nothing overwrites silently without a record that a run happened. When no database is configured, the same guarantee holds at the filesystem level: every JSON result includes its own generation parameters, so a result file is self-describing without needing to reconstruct which config produced it.
+### A record of every run
+`tools/db.py` (optional PostgreSQL layer) appends one row to `mmm.run_log` for every pipeline stage execution, with timestamp, freq, stage, and status, so every run leaves a record. `mmm.results` keeps the latest result for each frequency and result type, stamped with `created_at`. Without a database, results are plain JSON files that each run overwrites, so version control is the history. Every result file records its model and frequency, and the Bayesian results also record their sampler settings and convergence (draws, tune, chains, R̂).
 
 ### Reproducibility by construction
 - `config/config.yaml` is the single source of truth for every channel prior, adstock decay, saturation curve, and optimizer bound — there are no hidden magic numbers in the modelling code, and every parameter change is a version-controlled diff.
-- The synthetic dataset generator is seeded; identical config + identical seed reproduces byte-identical input data (checked in CI), so a reported result can always be regenerated from the repo alone.
+- The synthetic dataset generator is seeded; identical config + identical seed reproduces byte-identical input data, so a reported result can always be regenerated from the repo alone.
 - The LLM narrative step (`insight_agent.py`) sets an explicit `max_tokens` for the Anthropic client specifically because the default (1024) was found to silently truncate the longer geo narrative mid-sentence — a truncated report failing loudly (or not being generated) is preferred over a silently incomplete one.
 
 ### No PII / PHI in this repository
@@ -434,9 +434,13 @@ territories:
 ## 📦 Requirements
 
 ```
+# LangChain
 langchain>=0.2.0
-langchain-anthropic>=0.1.0
 langchain-openai>=0.1.0
+langchain-anthropic>=0.1.0
+langchain-community>=0.2.0
+
+# Modelling
 pymc>=5.0.0
 arviz>=0.17.0,<0.18
 scipy>=1.9.0,<1.11
@@ -444,11 +448,20 @@ scikit-learn>=1.3.0
 statsmodels>=0.14.0
 pandas>=2.0.0
 numpy>=1.24.0
+
+# Charts, dashboard, notebooks
 plotly>=5.18.0
-streamlit>=1.35.0
+kaleido>=0.2.1
+streamlit>=1.28.0
+jupyter>=1.0.0
+ipykernel>=6.0.0
+
+# Config
 pyyaml>=6.0
 python-dotenv>=1.0.0
-psycopg2-binary>=2.9.0   # optional — only used if MMM_DB_URL / PostgreSQL is configured
+
+# Optional: only used if MMM_DB_URL / PostgreSQL is configured
+psycopg2-binary>=2.9.0
 ```
 
 ---
@@ -506,9 +519,10 @@ psycopg2-binary>=2.9.0   # optional — only used if MMM_DB_URL / PostgreSQL is 
 
 ## 👤 About the Author
 
-Built by **Shubham Kumar** — Senior Data Scientist at Deloitte with 6+ years building production ML systems for pharma and life sciences. This template is distilled from real-world MMM projects spanning 20M+ patient profiles, vaccine campaigns across 247 zip codes, and commercial strategy work for some of the largest pharma brands globally.
+Built by **Shubham Kumar**, AI & Data Science Engineer II at Deloitte in Bengaluru, India. Most of my 8 years have been in healthcare and pharma, building production ML and measuring what marketing actually moves. This template applies that experience to a synthetic vaccine campaign dataset; it contains no client data.
 
 - 🔗 [LinkedIn](https://linkedin.com/in/shabam23)
+- 🌐 [Portfolio](https://shubh-kr.github.io/)
 - 🐙 [GitHub](https://github.com/Shubh-kr)
 - 📧 shubham.mle@gmail.com
 
