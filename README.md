@@ -351,7 +351,7 @@ The Ridge and Bayesian models are fit **independently**, on the same transformed
 ### 4. What this does *not* claim
 - This is a **correlational, model-based estimate** of channel contribution, not a causal, experimentally-validated one. The Incrementality tab exists specifically to prioritise where a real lift test would most reduce that uncertainty.
 - ROI numbers blend a config-defined prior with the model estimate (`prior-estimate` vs `model` is labelled in every output table) — channels the model can't separately identify are never silently reported as model-driven.
-- All current data is **synthetic**, calibrated to plausible pharma spend/response ranges but not fit to real claims data. See [Responsible AI & Auditability](#-responsible-ai--auditability) for how this is meant to be used with real data.
+- All current data is **synthetic**, calibrated to plausible pharma spend/response ranges but not fit to real claims data. See [Responsible AI & Auditability](#️-responsible-ai--auditability) for how this is meant to be used with real data.
 
 ---
 
