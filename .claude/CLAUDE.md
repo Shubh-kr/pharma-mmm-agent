@@ -168,7 +168,7 @@ Math: `Δ Scripts ≈ roi_efficiency[t] × Δ Budget[t]` summed across territori
 
 **Docs checkpoint**
 - `README.md` fully rewritten: all Phase 1 features, 7-tab dashboard, Phase 1 ✅ / Phase 2 roadmap
-- `PROJECT_STATUS.md` fully rewritten: architecture, file map, feature inventory tables, Phase 2 plans, key design decisions
+- `docs/PROJECT_STATUS.md` fully rewritten: architecture, file map, feature inventory tables, Phase 2 plans, key design decisions
 
 ## Phase 2 — in progress (PRs #9+)
 
